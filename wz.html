@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>电子宠物班级神器 | 答题10经验·管理员选皮肤</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1b4d2e 0%, #0e3a22 100%);
+            font-family: 'Segoe UI', 'Poppins', 'Comic Neue', cursive;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: rgba(255,245,215,0.95);
+            border-radius: 64px 48px 64px 48px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.4);
+            overflow: hidden;
+        }
+
+        .panel {
+            padding: 40px 30px;
+            text-align: center;
+            background: #fff7e8;
+        }
+        .panel h2 {
+            font-size: 2.4rem;
+            color: #d96c0e;
+            text-shadow: 3px 3px 0 #ffcd94;
+            margin-bottom: 20px;
+        }
+        .input-group {
+            margin: 15px auto;
+            width: 80%;
+            max-width: 300px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px 18px;
+            font-size: 1rem;
+            border-radius: 60px;
+            border: 2px solid #ffb469;
+            background: white;
+            font-weight: bold;
+        }
+        .btn {
+            background: #ffbc6e;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.05s linear;
+            box-shadow: 0 4px 0 #a1622c;
+            color: #2d1c0c;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin: 6px;
+        }
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #a1622c;
+        }
+        .btn-primary { background: #f0881f; color: white; box-shadow: 0 4px 0 #b34100; }
+        .btn-danger { background: #c7604a; color: white; }
+        .pet-selector {
+            display: flex;
+            justify-content: center;
+            gap: 35px;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+        .pet-card {
+            background: #fef3cf;
+            border-radius: 48px;
+            padding: 20px;
+            width: 200px;
+            cursor: pointer;
+            border: 4px solid #ffb882;
+            box-shadow: 0 8px 0 #b45a2b;
+        }
+        .pet-card.selected { border: 4px solid #ff5500; background: #fff0b5; transform: scale(1.02); }
+        .pet-emoji { font-size: 85px; display: block; }
+        .pet-name { font-size: 1.7rem; font-weight: bold; color: #9b4b1a; }
+        .status-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            background: #4d3b2c;
+            border-radius: 60px;
+            padding: 12px 25px;
+            margin-bottom: 25px;
+            color: #f9e2a1;
+            font-weight: bold;
+            gap: 12px;
+        }
+        .stat-item {
+            background: #1f140e;
+            padding: 5px 16px;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        .pet-profile {
+            background: #ffe6bf;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 15px 25px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+        .pet-avatar {
+            font-size: 70px;
+            background: #ffcf8a;
+            border-radius: 100%;
+            padding: 15px;
+            transition: transform 0.1s ease;
+        }
+        .attack-animation { transform: scale(1.2); background: #ffaa55; }
+        .exp-bar { background: #c0a06b; border-radius: 20px; height: 20px; width: 100%; margin: 8px 0; overflow: hidden; }
+        .exp-fill { background: #f3a712; width: 0%; height: 100%; }
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin: 20px 0;
+            justify-content: center;
+        }
+        .msg-area {
+            background: #2d241bb3;
+            border-radius: 35px;
+            padding: 15px 20px;
+            margin-top: 20px;
+            color: #fae67a;
+            max-height: 140px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000000aa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-card {
+            background: #fff3db;
+            border-radius: 48px;
+            padding: 25px;
+            width: 360px;
+            max-width: 90vw;
+            text-align: center;
+            border: 4px solid #ffb252;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .battle-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .battle-pet { text-align: center; width: 140px; }
+        .battle-pet-avatar {
+            font-size: 80px;
+            background: #f0cf8a;
+            border-radius: 50%;
+            padding: 15px;
+            transition: transform 0.1s;
+        }
+        .battle-log {
+            background: #2f241b;
+            color: #ffdfb3;
+            border-radius: 20px;
+            padding: 10px;
+            margin: 10px 0;
+            height: 150px;
+            overflow-y: auto;
+            text-align: left;
+            font-size: 0.8rem;
+        }
+        .fatigue-bar {
+            background: #b34e3a;
+            height: 8px;
+            border-radius: 10px;
+            margin-top: 5px;
+        }
+        .fatigue-fill {
+            background: #6eff6e;
+            height: 100%;
+            border-radius: 10px;
+            width: 100%;
+        }
+        .countdown {
+            font-size: 0.8rem;
+            color: #d96c0e;
+            margin-top: 5px;
+        }
+        .skin-card {
+            background: #ffefcf;
+            border-radius: 30px;
+            padding: 10px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .qq-link {
+            cursor: pointer;
+            color: #f0881f;
+            text-decoration: underline;
+        }
+        select {
+            background: #ffdca8;
+            border-radius: 30px;
+            padding: 8px 12px;
+            border: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="appRoot">
+    <!-- 登录面板 -->
+    <div id="loginPanel" class="panel">
+        <h2>🐣 电子宠物班级神器 🐣</h2>
+        <p>QQ号注册/登录，开启神宠之旅！</p>
+        <div class="input-group"><input type="text" id="loginQQ" placeholder="QQ号"></div>
+        <div class="input-group"><input type="password" id="loginPwd" placeholder="密码"></div>
+        <button id="loginBtn" class="btn btn-primary">登录</button>
+        <button id="toRegBtn" class="btn">注册新账号</button>
+        <div style="margin-top: 15px;"><button id="adminLoginBtn" class="btn" style="background:#a55d35;">🔧 管理员登录</button></div>
+        <div style="margin-top: 10px; font-size: 12px;">充值咨询QQ:3630288935</div>
+    </div>
+
+    <!-- 注册面板 -->
+    <div id="registerPanel" class="panel" style="display: none;">
+        <h2>✨ 注册新账号 ✨</h2>
+        <div class="input-group"><input type="text" id="regQQ" placeholder="QQ号"></div>
+        <div class="input-group"><input type="password" id="regPwd" placeholder="密码"></div>
+        <div class="input-group"><input type="password" id="regPwdConfirm" placeholder="确认密码"></div>
+        <button id="nextToSelectPetBtn" class="btn btn-primary">下一步：选择宠物</button>
+        <button id="backToLoginBtn" class="btn">返回登录</button>
+    </div>
+
+    <!-- 选宠面板 -->
+    <div id="selectPetPanel" class="panel" style="display: none;">
+        <h2>🐣 领养你的神宠之蛋</h2>
+        <div class="pet-selector" id="petSelector"></div>
+        <div class="input-group"><input type="text" id="petNickname" placeholder="为宠物取名" maxlength="12"></div>
+        <button id="confirmRegBtn" class="btn btn-primary">✨ 契约缔结 ✨</button>
+        <button id="cancelRegBtn" class="btn">取消</button>
+    </div>
+
+    <!-- 主游戏界面 -->
+    <div id="gamePanel" class="panel" style="display: none; padding: 20px 25px;">
+        <div class="status-bar">
+            <div class="stat-item">🍖 口粮: <span id="grainAmount">0</span></div>
+            <div class="stat-item">⭐ 经验: <span id="expAmount">0</span></div>
+            <div class="stat-item">🎓 纪律学分: <span id="creditScore">100</span></div>
+            <div class="stat-item">🎫 补签卡: <span id="makeupCards">0</span></div>
+            <div class="stat-item">📅 累计签到: <span id="totalSignDays">0</span></div>
+            <div class="stat-item">🎁 新手7天: <span id="newbieProgress">0/7</span></div>
+            <div class="stat-item">😴 疲劳值: <span id="fatigueValue">0</span>%</div>
+            <div class="stat-item">🏅 徽章: <span id="badgeCount">0</span>/8</div>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <span>🐉 当前出战：</span>
+            <select id="petSwitchSelect" style="background:#ffdca8; border-radius:30px; padding:6px 12px;"></select>
+            <button id="switchPetBtn" class="btn" style="padding:4px 12px;">切换宠物</button>
+            <button id="logoutBtn" class="btn" style="background:#a55d35;">🚪 注销</button>
+        </div>
+        <div class="pet-profile">
+            <div class="pet-avatar" id="petAvatar">🔥</div>
+            <div class="pet-detail">
+                <h2><span id="petNick">小神宠</span> Lv.<span id="petLv">1</span>  <span id="petStageName">幼崽期</span>  <span id="skinDisplay"></span></h2>
+                <div class="exp-bar"><div class="exp-fill" id="expFill"></div></div>
+                <div>下一进化需: <span id="nextExpNeed">100</span> 经验 + 🍖<span id="evolveGrainNeed">5</span>口粮</div>
+                <div>⚡ 技能数: <span id="skillCount">0</span>  |  <button id="learnSkillBtn" class="btn" style="padding:4px 12px;">🌟 感悟技能(Lv限制)</button></div>
+                <div>😴 疲劳值: <div class="fatigue-bar"><div class="fatigue-fill" id="fatigueFill" style="width:100%"></div></div></div>
+                <div id="restCountdown" class="countdown"></div>
+                <button id="hospitalBtn" class="btn" style="background:#8bc34a;">🏥 宠物医院(休息10分钟)</button>
+                <button id="speedRestBtn" class="btn" style="background:#ffaa44;">⏩ 加速休息(消耗5口粮)</button>
+            </div>
+        </div>
+        <div class="button-group">
+            <button class="btn" id="signBtn">📆 签到</button>
+            <button class="btn" id="quizBtn">❓ 答题赚经验(10经验)</button>
+            <button class="btn btn-primary" id="shopBtn">💰 商店/充值</button>
+            <button class="btn" id="evolveBtn">✨ 进化消耗口粮</button>
+            <button class="btn" id="gymBtn">🏟️ 道馆挑战</button>
+            <button class="btn" id="pkBtn">⚔️ 匹配PK</button>
+            <button class="btn" id="leagueBtn">🏆 联盟赛</button>
+            <button class="btn" id="endlessBtn">🌀 无尽道馆</button>
+            <button class="btn" id="viewSkillsBtn">📖 查看技能</button>
+            <button class="btn" id="skinBtn">🎨 皮肤商店</button>
+        </div>
+        <div class="msg-area" id="msgArea">🌟 欢迎！疲劳值影响战力，去医院休息10分钟可恢复！皮肤每2天上新~</div>
+    </div>
+</div>
+
+<script>
+    // ==================== 宠物库 ====================
+    const starterPets = [
+        { id: "flame", name: "焰火小龙", emoji: "🔥🐉", evoChain: ["焰火小龙","烈火战龙","焚天神龙"], grainCost: [0,8,15], expReq: [0,300,800] },
+        { id: "wave", name: "碧波灵蛙", emoji: "💧🐸", evoChain: ["碧波灵蛙","潮汐勇士","沧海神兽"], grainCost: [0,8,15], expReq: [0,300,800] },
+        { id: "leaf", name: "草灵种子", emoji: "🌿🌱", evoChain: ["草灵种子","花冠斗士","森之守护神"], grainCost: [0,8,15], expReq: [0,300,800] }
+    ];
+    const legendaryPet = { id: "legend_star", name: "星耀神龙", emoji: "⭐🐉✨", evoChain: ["星耀幼龙","星辉战龙","圣光神龙"], grainCost: [0,10,18], expReq: [0,400,1000] };
+
+    // 道馆配置 (8个)
+    const gyms = [
+        { name: "岩石道馆", powerBase: 60, badge: "岩石徽章", rewardExp: 80, rewardGrain: 5 },
+        { name: "水系道馆", powerBase: 90, badge: "水滴徽章", rewardExp: 120, rewardGrain: 8 },
+        { name: "雷电道馆", powerBase: 120, badge: "闪电徽章", rewardExp: 160, rewardGrain: 10 },
+        { name: "草系道馆", powerBase: 150, badge: "绿叶徽章", rewardExp: 200, rewardGrain: 12 },
+        { name: "冰霜道馆", powerBase: 180, badge: "寒冰徽章", rewardExp: 240, rewardGrain: 15 },
+        { name: "格斗道馆", powerBase: 210, badge: "力量徽章", rewardExp: 280, rewardGrain: 18 },
+        { name: "幽灵道馆", powerBase: 240, badge: "暗影徽章", rewardExp: 320, rewardGrain: 20 },
+        { name: "龙之道馆", powerBase: 280, badge: "龙鳞徽章", rewardExp: 380, rewardGrain: 25 }
+    ];
+
+    // 预设皮肤列表（管理员发放用）
+    const PRESET_SKINS = [
+        { name: "火焰战甲", emoji: "🔥⚔️" },
+        { name: "冰雪公主", emoji: "❄️👸" },
+        { name: "暗夜魔王", emoji: "🌑👹" },
+        { name: "星光守护", emoji: "✨🛡️" },
+        { name: "森林之灵", emoji: "🌿🧚" },
+        { name: "雷霆战神", emoji: "⚡🤺" },
+        { name: "海洋之心", emoji: "🌊💙" },
+        { name: "大地巨神", emoji: "⛰️🗿" }
+    ];
+
+    // 题库（答题系统）
+    const questionBank = [
+        { q: "宠物进化需要消耗什么？", a: "口粮", options: ["口粮","经验","金币"] },
+        { q: "洛克王国中火系初始精灵是？", a: "火花", options: ["水蓝蓝","火花","喵喵"] },
+        { q: "以下哪个是班级神器的签到奖励？", a: "口粮", options: ["钻石","口粮","经验"] },
+        { q: "想要宠物进化成神兽，必须消耗什么？", a: "口粮", options: ["补签卡","学分","口粮"] },
+        { q: "纪律学分低于多少会影响进化？", a: "50", options: ["30","50","80"] },
+        { q: "宠物医院休息需要多长时间？", a: "10分钟", options: ["5分钟","10分钟","15分钟"] },
+        { q: "集齐多少个徽章可挑战联盟赛？", a: "8", options: ["4","6","8"] }
+    ];
+
+    // ==================== 全局变量 ====================
+    let allUsers = {};
+    let currentQQ = null;
+    let currentUserData = null;
+    let restTimer = null;
+
+    // ==================== 辅助函数 ====================
+    function loadAllUsers() {
+        let stored = localStorage.getItem("petClassUsersV6");
+        if(stored) try { allUsers = JSON.parse(stored); } catch(e) { allUsers = {}; }
+        else allUsers = {};
+    }
+    function saveAllUsers() { localStorage.setItem("petClassUsersV6", JSON.stringify(allUsers)); }
+    function saveCurrentUser() { if(currentQQ && allUsers[currentQQ]) { allUsers[currentQQ].userData = currentUserData; saveAllUsers(); } }
+
+    function getActivePet() { return currentUserData.pets[currentUserData.activePetIndex]; }
+    function getPetBaseByType(typeId) {
+        let found = starterPets.find(p => p.id === typeId);
+        if(found) return found;
+        if(typeId === legendaryPet.id) return legendaryPet;
+        return starterPets[0];
+    }
+    function getCurrentPetInfo(pet) {
+        let base = getPetBaseByType(pet.typeId);
+        let stage = pet.stage;
+        let name = base.evoChain[stage];
+        let emoji = base.emoji;
+        if(stage === 1) emoji = base.emoji + "✨";
+        if(stage === 2) emoji = "🌟" + base.emoji + "🌟";
+        let expNeeded = (stage<2 ? base.expReq[stage+1] : 999999);
+        let grainNeeded = (stage<2 ? base.grainCost[stage+1] : 0);
+        return { name, emoji, expNeeded, grainNeeded, stage };
+    }
+    function calcLevel(exp) { return Math.floor(exp / 80) + 1; }
+    function getFatigueFactor() { return Math.max(0.4, 1 - getActivePet().fatigue / 100); }
+    function addFatigue(amount) { let pet = getActivePet(); pet.fatigue = Math.min(100, pet.fatigue + amount); refreshUI(); }
+
+    // 休息系统（真实时间倒计时）
+    function startRestTimer() {
+        if(restTimer) clearInterval(restTimer);
+        let pet = getActivePet();
+        if(!pet.restEndTime) return;
+        let updateCountdown = () => {
+            let now = Date.now();
+            let remaining = Math.max(0, pet.restEndTime - now);
+            if(remaining <= 0) {
+                clearInterval(restTimer);
+                pet.restEndTime = null;
+                pet.fatigue = 0;
+                refreshUI();
+                addMsg("🏥 宠物休息完毕，疲劳值已清空！");
+                document.getElementById("restCountdown").innerHTML = "";
+                return;
+            }
+            let minutes = Math.floor(remaining / 60000);
+            let seconds = Math.floor((remaining % 60000) / 1000);
+            document.getElementById("restCountdown").innerHTML = `⏰ 休息倒计时: ${minutes}分${seconds}秒`;
+        };
+        updateCountdown();
+        restTimer = setInterval(updateCountdown, 1000);
+    }
+
+    function restInHospital() {
+        let pet = getActivePet();
+        if(pet.restEndTime && pet.restEndTime > Date.now()) {
+            addMsg("宠物正在休息中，请等待倒计时结束！", true);
+            return;
+        }
+        if(pet.fatigue === 0) { addMsg("宠物已经很精神了！"); return; }
+        pet.restEndTime = Date.now() + 10 * 60 * 1000; // 10分钟
+        startRestTimer();
+        addMsg("🏥 宠物开始休息，10分钟后疲劳值清零！");
+        refreshUI();
+    }
+
+    function speedRest() {
+        let pet = getActivePet();
+        if(pet.restEndTime && pet.restEndTime > Date.now()) {
+            if(currentUserData.global.grain < 5) { addMsg("口粮不足5，无法加速休息", true); return; }
+            currentUserData.global.grain -= 5;
+            pet.restEndTime = null;
+            pet.fatigue = 0;
+            if(restTimer) clearInterval(restTimer);
+            document.getElementById("restCountdown").innerHTML = "";
+            addMsg("⏩ 消耗5口粮加速休息，疲劳值已清零！");
+            refreshUI();
+        } else {
+            addMsg("宠物未在休息中，请先点击医院休息", true);
+        }
+    }
+
+    // 动画
+    function animateAttack(elementId) {
+        let elem = document.getElementById(elementId);
+        if(elem) { elem.classList.add("attack-animation"); setTimeout(() => elem.classList.remove("attack-animation"), 200); }
+    }
+
+    // 战斗系统
+    async function startBattle(opponentConfig) {
+        let pet = getActivePet();
+        if(pet.restEndTime && pet.restEndTime > Date.now()) {
+            addMsg("宠物正在休息，无法战斗！", true);
+            return;
+        }
+        if(pet.fatigue >= 80) { addMsg("宠物太累了，请先休息！", true); return; }
+
+        let level = calcLevel(pet.exp);
+        let skills = pet.skills;
+        let oppName = opponentConfig.name;
+        let oppPowerBase = opponentConfig.powerBase;
+        let oppHp = 180 + Math.floor(oppPowerBase / 2) + Math.floor(Math.random() * 50);
+        let playerHp = 180 + level * 5;
+        let battleLog = [];
+        let modal = createModal(`
+            <h3>⚔️ 战斗 vs ${oppName}</h3>
+            <div class="battle-container">
+                <div class="battle-pet"><div class="battle-pet-avatar" id="playerBattleAvatar">${pet.skin ? pet.skin.emoji : getCurrentPetInfo(pet).emoji}</div><div>${pet.nickname} Lv.${level}</div><div>❤️ <span id="playerHp">${playerHp}</span>/${playerHp}</div></div>
+                <div>VS</div>
+                <div class="battle-pet"><div class="battle-pet-avatar" id="enemyBattleAvatar">${opponentConfig.emoji || "👾"}</div><div>${oppName}</div><div>❤️ <span id="enemyHp">${oppHp}</span>/${oppHp}</div></div>
+            </div>
+            <div class="battle-log" id="battleLogDiv"></div>
+            <div id="skillButtons" style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:12px 0;"></div>
+            <button id="retreatBattle" class="btn">逃跑</button>
+            <button id="closeBattleBtn" class="btn" style="display:none;">关闭</button>
+        `);
+        let logDiv = modal.querySelector("#battleLogDiv");
+        let playerHpSpan = modal.querySelector("#playerHp");
+        let enemyHpSpan = modal.querySelector("#enemyHp");
+        let playerAvatar = modal.querySelector("#playerBattleAvatar");
+        let enemyAvatar = modal.querySelector("#enemyBattleAvatar");
+        let skillDiv = modal.querySelector("#skillButtons");
+        let retreatBtn = modal.querySelector("#retreatBattle");
+        let closeBtn = modal.querySelector("#closeBattleBtn");
+
+        let updateLog = (msg) => { battleLog.push(msg); logDiv.innerHTML = battleLog.map(m=>`> ${m}`).join("<br>"); logDiv.scrollTop = logDiv.scrollHeight; };
+        let playerHP = playerHp, oppHP = oppHp;
+        let battleEnd = false;
+
+        function updateHpDisplay() { playerHpSpan.innerText = playerHP; enemyHpSpan.innerText = oppHP; }
+
+        function endBattle(win, isEscape=false) {
+            if(battleEnd) return;
+            battleEnd = true;
+            if(isEscape) {
+                let expLoss = Math.floor(pet.exp * 0.1);
+                let grainLoss = 3;
+                pet.exp = Math.max(0, pet.exp - expLoss);
+                currentUserData.global.grain = Math.max(0, currentUserData.global.grain - grainLoss);
+                addFatigue(15);
+                updateLog(`😨 逃跑！扣除 ${expLoss} 经验，${grainLoss} 口粮，疲劳+15！`);
+                addMsg(`逃跑惩罚: -${expLoss}经验, -${grainLoss}口粮, 疲劳+15`, true);
+                refreshUI();
+            } else if(win) {
+                let expGain = opponentConfig.rewardExp || 50;
+                let grainGain = opponentConfig.rewardGrain || 6;
+                pet.exp += expGain;
+                currentUserData.global.grain += grainGain;
+                addFatigue(5);
+                updateLog(`✨ 胜利！获得 ${expGain} 经验，${grainGain} 口粮，疲劳+5`);
+                if(opponentConfig.badge && !currentUserData.global.badges.includes(opponentConfig.badge)) {
+                    currentUserData.global.badges.push(opponentConfig.badge);
+                    updateLog(`🏅 获得徽章：${opponentConfig.badge}！`);
+                }
+                if(opponentConfig.isLeague) { currentUserData.global.leagueCompleted = true; updateLog(`🏆 成为联盟冠军！`); }
+                if(opponentConfig.isEndless) { currentUserData.global.endlessLevel = (currentUserData.global.endlessLevel || 0) + 1; updateLog(`🌀 无尽道馆第 ${currentUserData.global.endlessLevel} 层通关！`); }
+                refreshUI();
+            } else {
+                let expLoss = Math.floor(pet.exp * 0.05);
+                let grainLoss = 2;
+                pet.exp = Math.max(0, pet.exp - expLoss);
+                currentUserData.global.grain = Math.max(0, currentUserData.global.grain - grainLoss);
+                addFatigue(12);
+                updateLog(`😭 战败！扣除 ${expLoss} 经验，${grainLoss} 口粮，疲劳+12`);
+                refreshUI();
+            }
+            saveCurrentUser();
+            retreatBtn.style.display = "none";
+            closeBtn.style.display = "inline-flex";
+            closeBtn.onclick = () => modal.remove();
+        }
+
+        function enemyTurn() {
+            if(battleEnd) return;
+            let dmg = Math.floor(15 + Math.random() * 30 * (1 + oppPowerBase/200));
+            dmg = Math.floor(dmg * (1 - getFatigueFactor() * 0.3));
+            playerHP -= dmg;
+            updateLog(`😤 ${oppName} 攻击造成 ${dmg} 伤害！`);
+            animateAttack("enemyBattleAvatar");
+            updateHpDisplay();
+            if(playerHP <= 0) { updateLog(`💀 你的宠物倒下了...`); endBattle(false); return; }
+        }
+
+        function playerAttack(skill) {
+            if(battleEnd) return;
+            let power = skill.power || 30;
+            let fatigueFactor = getFatigueFactor();
+            let dmg = Math.floor(power * (0.8 + Math.random() * 0.6) * fatigueFactor + level * 1.2);
+            oppHP -= dmg;
+            updateLog(`✨ ${pet.nickname} 使用 ${skill.name} 造成 ${dmg} 伤害！`);
+            animateAttack("playerBattleAvatar");
+            updateHpDisplay();
+            if(oppHP <= 0) { updateLog(`🎉 击败 ${oppName}！`); endBattle(true); return; }
+            enemyTurn();
+        }
+
+        skills.forEach(skill => {
+            let btn = document.createElement("button");
+            btn.className = "btn";
+            btn.innerText = `${skill.name} ${skill.power?`威力${skill.power}`:"特效"}`;
+            btn.onclick = () => playerAttack(skill);
+            skillDiv.appendChild(btn);
+        });
+
+        retreatBtn.onclick = () => { if(!battleEnd) endBattle(false, true); };
+        updateLog(`战斗开始！ ${pet.nickname} Lv.${level} VS ${oppName}`);
+        updateLog(`疲劳影响战力，当前战力系数: ${(getFatigueFactor()*100).toFixed(0)}%`);
+        updateHpDisplay();
+    }
+
+    // 道馆/联盟/无尽
+    function challengeGym() {
+        let badgeCount = currentUserData.global.badges.length;
+        if(badgeCount >= 8) { addMsg("已集齐8徽章！挑战联盟赛吧！"); return; }
+        let gym = gyms[badgeCount];
+        startBattle({ name: gym.name, powerBase: gym.powerBase, rewardExp: gym.rewardExp, rewardGrain: gym.rewardGrain, badge: gym.badge, emoji: "🏛️" });
+    }
+    function challengeLeague() {
+        if(currentUserData.global.badges.length < 8) { addMsg("需要8个徽章！", true); return; }
+        if(currentUserData.global.leagueCompleted) { addMsg("已是冠军！挑战无尽道馆吧！"); return; }
+        startBattle({ name: "四大天王·冠军", powerBase: 350, rewardExp: 600, rewardGrain: 50, isLeague: true, emoji: "👑" });
+    }
+    function challengeEndless() {
+        if(!currentUserData.global.leagueCompleted) { addMsg("请先完成联盟赛！", true); return; }
+        let level = (currentUserData.global.endlessLevel || 0) + 1;
+        startBattle({ name: `无尽道馆 Lv.${level}`, powerBase: 300 + level * 15, rewardExp: 150 + level * 10, rewardGrain: 20 + level * 2, isEndless: true, emoji: "🌀" });
+    }
+
+    // 技能感悟
+    function canLearnSkill(pet) {
+        let level = calcLevel(pet.exp);
+        let skillPool = [
+            { name: "火焰喷射", power: 45, minLv: 5 }, { name: "水炮冲击", power: 48, minLv: 5 },
+            { name: "藤鞭乱舞", power: 42, minLv: 5 }, { name: "神速撞击", power: 35, minLv: 3 },
+            { name: "龙之怒", power: 60, minLv: 10 }, { name: "治愈波动", power: 0, isHeal: true, desc: "回复生命", minLv: 8 },
+            { name: "雷光掌", power: 55, minLv: 8 }, { name: "暗影爪", power: 52, minLv: 8 },
+            { name: "星辰陨落", power: 80, minLv: 15 }, { name: "神圣护盾", power: 0, isDefend: true, minLv: 12 }
+        ];
+        let available = skillPool.filter(s => level >= s.minLv && !pet.skills.some(ex => ex.name === s.name));
+        if(available.length === 0) return null;
+        return available[Math.floor(Math.random() * available.length)];
+    }
+    function doLearnSkill() {
+        let pet = getActivePet();
+        let newSkill = canLearnSkill(pet);
+        if(!newSkill) { addMsg("当前等级无法感悟新技能！", true); return; }
+        if(currentUserData.global.grain < 5) { addMsg("感悟需要5口粮！", true); return; }
+        currentUserData.global.grain -= 5;
+        pet.skills.push(newSkill);
+        addMsg(`✨ 领悟新技能：${newSkill.name}！消耗5口粮`);
+        refreshUI();
+    }
+
+    // ==================== 答题系统（得10经验） ====================
+    function startQuiz() {
+        let rand = Math.floor(Math.random() * questionBank.length);
+        let qData = questionBank[rand];
+        let modal = createModal(`
+            <h3>📖 学业小考 (答对+10经验)</h3>
+            <div style="margin:15px; font-weight:bold;">${qData.q}</div>
+            <div id="quizOptions" style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;"></div>
+            <button class="btn close-modal">关闭</button>
+        `);
+        let optsDiv = modal.querySelector("#quizOptions");
+        qData.options.forEach(opt => {
+            let btn = document.createElement("button");
+            btn.className = "btn";
+            btn.innerText = opt;
+            btn.onclick = () => {
+                if(opt === qData.a) {
+                    getActivePet().exp += 10;
+                    let grainGain = Math.floor(Math.random() * 3) + 1;
+                    currentUserData.global.grain += grainGain;
+                    addMsg(`✅ 答对！获得 10 经验 + ${grainGain} 口粮`);
+                } else {
+                    let loseCredit = 3;
+                    currentUserData.global.credit = Math.max(0, currentUserData.global.credit - loseCredit);
+                    addMsg(`❌ 答错！纪律学分 -${loseCredit}`, true);
+                }
+                refreshUI();
+                modal.remove();
+            };
+            optsDiv.appendChild(btn);
+        });
+    }
+
+    // 皮肤系统（每48小时刷新一个限定皮肤）
+    function updateSkinShop() {
+        if(!currentUserData) return;
+        let now = Date.now();
+        if(!currentUserData.skinShop) currentUserData.skinShop = { lastRefresh: 0, currentSkin: null };
+        if(now - currentUserData.skinShop.lastRefresh >= 48 * 60 * 60 * 1000) {
+            let idx = Math.floor(Math.random() * PRESET_SKINS.length);
+            currentUserData.skinShop.currentSkin = {
+                id: Date.now(),
+                name: PRESET_SKINS[idx].name,
+                emoji: PRESET_SKINS[idx].emoji,
+                price: 10 + Math.floor(Math.random() * 20)
+            };
+            currentUserData.skinShop.lastRefresh = now;
+            addMsg(`🎨 皮肤商店上新：${currentUserData.skinShop.currentSkin.name}，售价${currentUserData.skinShop.currentSkin.price}元，联系管理员购买！`);
+        }
+    }
+    function showSkinManager() {
+        updateSkinShop();
+        let skinsOwned = currentUserData.skins || [];
+        let currentSkin = getActivePet().skin;
+        let shopSkin = currentUserData.skinShop?.currentSkin;
+        let modal = createModal(`
+            <h3>🎨 皮肤商店</h3>
+            ${shopSkin ? `<div class="skin-card"><div>✨${shopSkin.name}✨ ${shopSkin.emoji}</div><div>💰 ${shopSkin.price}元</div><button id="buyShopSkin" class="btn">💳 QQ充值购买</button></div>` : "<p>暂无新皮肤，请稍后再来~</p>"}
+            <hr>
+            <h4>我的皮肤</h4>
+            <div id="ownedSkins"></div>
+            <button class="btn close-modal">关闭</button>
+        `);
+        if(shopSkin) {
+            modal.querySelector("#buyShopSkin").onclick = () => {
+                openQQPayment(`购买皮肤【${shopSkin.name}】，金额${shopSkin.price}元`);
+                modal.remove();
+            };
+        }
+        let ownedDiv = modal.querySelector("#ownedSkins");
+        if(skinsOwned.length === 0) ownedDiv.innerHTML = "<p>暂无皮肤，联系管理员购买~</p>";
+        else {
+            skinsOwned.forEach(skin => {
+                let div = document.createElement("div");
+                div.className = "skin-card";
+                div.innerHTML = `<span>${skin.emoji} ${skin.name}</span><button class="btn equipSkinBtn" data-id="${skin.id}">装备</button>`;
+                ownedDiv.appendChild(div);
+            });
+            ownedDiv.querySelectorAll(".equipSkinBtn").forEach(btn => {
+                btn.onclick = () => {
+                    let skinId = parseInt(btn.dataset.id);
+                    let skin = skinsOwned.find(s => s.id === skinId);
+                    if(skin) { getActivePet().skin = skin; refreshUI(); addMsg(`已装备皮肤：${skin.name}`); modal.remove(); }
+                };
+            });
+        }
+    }
+
+    // ==================== QQ充值跳转系统 ====================
+    const ADMIN_QQ = "3630288935";
+    function openQQPayment(reason) {
+        let qqUrl = `tencent://message/?uin=${ADMIN_QQ}&Site=qq&Menu=yes`;
+        let iframe = document.createElement('iframe');
+        iframe.style.display = 'none';
+        iframe.src = qqUrl;
+        document.body.appendChild(iframe);
+        setTimeout(() => {
+            document.body.removeChild(iframe);
+            let msg = `请向管理员QQ ${ADMIN_QQ} 支付${reason ? reason : "充值"}，支付后联系管理员发放物品。\nQQ号：${ADMIN_QQ}`;
+            alert(msg);
+            navigator.clipboard.writeText(ADMIN_QQ).then(() => {
+                addMsg(`已复制管理员QQ ${ADMIN_QQ} 到剪贴板，请打开QQ联系充值`, false);
+            }).catch(() => {
+                addMsg(`请联系管理员QQ ${ADMIN_QQ} 进行充值`, false);
+            });
+        }, 300);
+    }
+
+    // 商店（自动跳转QQ充值）
+    function openShop() {
+        let modal = createModal(`
+            <h2>🛒 神奇商店</h2>
+            <p>🍖 口粮×10  💰 5元</p>
+            <button id="buyGrain" class="btn">💳 QQ充值购买</button>
+            <p>🎫 补签卡×1  💰 2元</p>
+            <button id="buyMakeup" class="btn">💳 QQ充值购买</button>
+            <hr>
+            <p>💰 点击按钮自动唤起QQ，联系管理员付款</p>
+            <p>💡 管理员QQ：<strong class="qq-link">${ADMIN_QQ}</strong> (点击复制)</p>
+            <button class="btn close-modal">关闭</button>
+        `);
+        modal.querySelector("#buyGrain").onclick = () => {
+            openQQPayment("购买10口粮，金额5元");
+            modal.remove();
+        };
+        modal.querySelector("#buyMakeup").onclick = () => {
+            openQQPayment("购买1补签卡，金额2元");
+            modal.remove();
+        };
+        let qqLink = modal.querySelector(".qq-link");
+        if(qqLink) {
+            qqLink.style.cursor = "pointer";
+            qqLink.onclick = () => {
+                navigator.clipboard.writeText(ADMIN_QQ);
+                addMsg(`已复制管理员QQ ${ADMIN_QQ} 到剪贴板`, false);
+            };
+        }
+    }
+
+    // ==================== 管理员后台（皮肤下拉选择） ====================
+    function adminLogin() {
+        let modal = createModal(`
+            <h3>管理员登录</h3>
+            <input id="adUser" placeholder="用户名"><br>
+            <input id="adPwd" type="password"><br>
+            <button id="adLoginBtn">登录</button>
+            <button class="close-modal">取消</button>
+        `);
+        modal.querySelector("#adLoginBtn").onclick = () => {
+            let u = modal.querySelector("#adUser").value, p = modal.querySelector("#adPwd").value;
+            if(u === "qq1" && p === "qq2") { modal.remove(); showAdminPanel(); }
+            else alert("账号密码错误");
+        };
+    }
+    function showAdminPanel() {
+        let modal = createModal(`
+            <h3>管理员控制台</h3>
+            <input id="targetQQ" placeholder="目标QQ号" style="width:90%; margin:5px;">
+            <button id="addGrain">+100口粮</button>
+            <button id="addExp">+500经验(首宠)</button>
+            <button id="addCredit">+20学分</button>
+            <button id="addMakeup">+1补签卡</button>
+            <hr>
+            <div style="margin:10px 0;">
+                <select id="skinSelect" style="width:70%;">
+                    ${PRESET_SKINS.map((skin, idx) => `<option value="${idx}">${skin.name} ${skin.emoji}</option>`).join('')}
+                </select>
+                <button id="addSkinSelect">发放选中皮肤</button>
+            </div>
+            <hr><button class="close-modal">关闭</button>
+        `);
+        function getTargetQQ(){ let qq=modal.querySelector("#targetQQ").value.trim(); if(!qq||!allUsers[qq]){alert("无效QQ");return null;} return qq; }
+        modal.querySelector("#addGrain").onclick=()=>{let qq=getTargetQQ();if(qq){allUsers[qq].userData.global.grain+=100;saveAllUsers();alert("成功");modal.remove();}};
+        modal.querySelector("#addExp").onclick=()=>{let qq=getTargetQQ();if(qq){allUsers[qq].userData.pets[0].exp+=500;saveAllUsers();alert("成功");modal.remove();}};
+        modal.querySelector("#addCredit").onclick=()=>{let qq=getTargetQQ();if(qq){allUsers[qq].userData.global.credit=Math.min(100,allUsers[qq].userData.global.credit+20);saveAllUsers();alert("成功");modal.remove();}};
+        modal.querySelector("#addMakeup").onclick=()=>{let qq=getTargetQQ();if(qq){allUsers[qq].userData.global.makeupCards+=1;saveAllUsers();alert("成功");modal.remove();}};
+        modal.querySelector("#addSkinSelect").onclick=()=>{
+            let qq=getTargetQQ();
+            if(qq){
+                let idx = parseInt(modal.querySelector("#skinSelect").value);
+                let skin = PRESET_SKINS[idx];
+                let newSkin = { id: Date.now(), name: skin.name, emoji: skin.emoji };
+                if(!allUsers[qq].userData.skins) allUsers[qq].userData.skins = [];
+                allUsers[qq].userData.skins.push(newSkin);
+                saveAllUsers();
+                alert(`已发放皮肤“${skin.name}”给 ${qq}`);
+                modal.remove();
+            }
+        };
+    }
+
+    // 通用刷新UI
+    function refreshUI() {
+        if(!currentUserData) return;
+        let pet = getActivePet();
+        let global = currentUserData.global;
+        document.getElementById("grainAmount").innerText = global.grain;
+        document.getElementById("expAmount").innerText = pet.exp;
+        document.getElementById("creditScore").innerText = global.credit;
+        document.getElementById("makeupCards").innerText = global.makeupCards;
+        document.getElementById("totalSignDays").innerText = global.totalSignDays;
+        document.getElementById("newbieProgress").innerText = `${global.newbieSevenProgress}/7`;
+        document.getElementById("fatigueValue").innerText = pet.fatigue;
+        document.getElementById("fatigueFill").style.width = (100 - pet.fatigue) + "%";
+        document.getElementById("badgeCount").innerText = global.badges.length;
+        let petInfo = getCurrentPetInfo(pet);
+        let avatarEmoji = pet.skin ? pet.skin.emoji : petInfo.emoji;
+        document.getElementById("petAvatar").innerHTML = avatarEmoji;
+        document.getElementById("petNick").innerHTML = pet.nickname;
+        document.getElementById("petStageName").innerHTML = petInfo.name;
+        let lv = calcLevel(pet.exp);
+        document.getElementById("petLv").innerText = lv;
+        let percent = petInfo.expNeeded > 0 ? Math.min(100, (pet.exp / petInfo.expNeeded) * 100) : 100;
+        document.getElementById("expFill").style.width = percent + "%";
+        document.getElementById("nextExpNeed").innerText = petInfo.expNeeded === 999999 ? "已神兽MAX" : petInfo.expNeeded;
+        document.getElementById("evolveGrainNeed").innerText = petInfo.grainNeeded;
+        document.getElementById("skillCount").innerText = pet.skills.length;
+        if(pet.stage >= 2) document.getElementById("evolveBtn").disabled = true;
+        else document.getElementById("evolveBtn").disabled = false;
+        let skinSpan = document.getElementById("skinDisplay");
+        skinSpan.innerHTML = pet.skin ? `✨${pet.skin.name}✨` : "";
+        let select = document.getElementById("petSwitchSelect");
+        select.innerHTML = "";
+        currentUserData.pets.forEach((p, idx) => {
+            let base = getPetBaseByType(p.typeId);
+            let option = document.createElement("option");
+            option.value = idx;
+            option.innerText = `${p.nickname} (${base.name}) Lv.${calcLevel(p.exp)}`;
+            if(idx === currentUserData.activePetIndex) option.selected = true;
+            select.appendChild(option);
+        });
+        if(pet.restEndTime && pet.restEndTime > Date.now()) startRestTimer();
+        else if(restTimer) { clearInterval(restTimer); restTimer = null; document.getElementById("restCountdown").innerHTML = ""; }
+        saveCurrentUser();
+    }
+
+    // 其他功能（签到、进化等）
+    function dailySign() { let today=new Date().toDateString(); let g=currentUserData.global; if(g.lastSignDate===today){addMsg("今天已签",true);return;} let reward=3+Math.floor(Math.random()*3); g.grain+=reward; g.totalSignDays+=1; g.newbieSevenProgress=Math.min(7,g.newbieSevenProgress+1); if(g.totalSignDays%30===0){g.makeupCards+=1;addMsg("累计30天得补签卡");} g.lastSignDate=today; addMsg(`签到+${reward}口粮`); refreshUI(); }
+    function attemptEvolve() { let pet=getActivePet(); if(pet.stage>=2){addMsg("已最高形态",true);return;} let base=getPetBaseByType(pet.typeId); let next=pet.stage+1; let needG=base.grainCost[next]; let needE=base.expReq[next]; if(currentUserData.global.grain<needG){addMsg(`口粮不足${needG}`,true);return;} if(pet.exp<needE){addMsg(`经验不足${needE}`,true);return;} if(currentUserData.global.credit<50){addMsg("学分不足50",true);return;} currentUserData.global.grain-=needG; pet.stage=next; addMsg(`🎉进化成${getCurrentPetInfo(pet).name}！`); refreshUI(); }
+    function disciplinePenalty() { let modal=createModal(`<h3>班规扣分</h3><button id="late">迟到-5</button><button id="hw">未交作业-8</button><button id="good">好人好事+10</button><button class="close-modal">返回</button>`); modal.querySelector("#late").onclick=()=>{currentUserData.global.credit=Math.max(0,currentUserData.global.credit-5);refreshUI();addMsg("迟到-5学分");modal.remove();}; modal.querySelector("#hw").onclick=()=>{currentUserData.global.credit=Math.max(0,currentUserData.global.credit-8);refreshUI();addMsg("未交作业-8学分");modal.remove();}; modal.querySelector("#good").onclick=()=>{currentUserData.global.credit=Math.min(100,currentUserData.global.credit+10);refreshUI();addMsg("好人好事+10学分");modal.remove();}; }
+    function showSkills() { let pet=getActivePet(); let modal=createModal(`<h3>技能列表</h3><div id="skillList"></div><button class="close-modal">关闭</button>`); let div=modal.querySelector("#skillList"); pet.skills.forEach(s=>{div.innerHTML+=`<div>${s.name} ${s.power?`威力${s.power}`:s.desc||""}</div>`;}); }
+    function switchPet() { let idx=parseInt(document.getElementById("petSwitchSelect").value); if(!isNaN(idx)&&currentUserData.pets[idx]){currentUserData.activePetIndex=idx;refreshUI();addMsg(`切换至${getActivePet().nickname}`);} }
+    function logout() { if(restTimer) clearInterval(restTimer); currentQQ=null; currentUserData=null; document.getElementById("gamePanel").style.display="none"; document.getElementById("loginPanel").style.display="block"; }
+
+    function bindGameEvents() {
+        document.getElementById("signBtn").onclick=dailySign;
+        document.getElementById("quizBtn").onclick=startQuiz;
+        document.getElementById("shopBtn").onclick=openShop;
+        document.getElementById("evolveBtn").onclick=attemptEvolve;
+        document.getElementById("gymBtn").onclick=challengeGym;
+        document.getElementById("pkBtn").onclick=()=>startBattle({name:"随机挑战者",powerBase:100+Math.random()*80,rewardExp:60,rewardGrain:8,emoji:"👤"});
+        document.getElementById("leagueBtn").onclick=challengeLeague;
+        document.getElementById("endlessBtn").onclick=challengeEndless;
+        document.getElementById("viewSkillsBtn").onclick=showSkills;
+        document.getElementById("learnSkillBtn").onclick=doLearnSkill;
+        document.getElementById("switchPetBtn").onclick=switchPet;
+        document.getElementById("logoutBtn").onclick=logout;
+        document.getElementById("hospitalBtn").onclick=restInHospital;
+        document.getElementById("speedRestBtn").onclick=speedRest;
+        document.getElementById("skinBtn").onclick=showSkinManager;
+        let makeupBtn=document.createElement("button"); makeupBtn.innerText="🎫 补签卡"; makeupBtn.className="btn"; makeupBtn.onclick=()=>{if(currentUserData.global.makeupCards>0){currentUserData.global.makeupCards--;dailySign();}else addMsg("无补签卡",true);}; document.querySelector(".button-group").appendChild(makeupBtn);
+    }
+
+    // 注册登录
+    function createNewUserData(petTypeId, petNickname) {
+        let base = starterPets.find(p=>p.id===petTypeId)||starterPets[0];
+        let mainPet={id:Date.now()+"_main",typeId:base.id,typeName:base.name,nickname:petNickname,stage:0,exp:0,fatigue:0,skills:[{name:"撞击",power:25,desc:"基础"}],skin:null,restEndTime:null};
+        return {pets:[mainPet],activePetIndex:0,global:{grain:8,credit:100,totalSignDays:0,lastSignDate:"",makeupCards:0,consecutiveDays:0,newbieSevenProgress:0,receivedLegend:false,badges:[],leagueCompleted:false,endlessLevel:0},skins:[],skinShop:{lastRefresh:0,currentSkin:null}};
+    }
+
+    function initRegister() {
+        document.getElementById("toRegBtn").onclick=()=>{document.getElementById("loginPanel").style.display="none";document.getElementById("registerPanel").style.display="block";};
+        document.getElementById("backToLoginBtn").onclick=()=>{document.getElementById("registerPanel").style.display="none";document.getElementById("loginPanel").style.display="block";};
+        let pendingQQ,pendingPwd;
+        document.getElementById("nextToSelectPetBtn").onclick=()=>{let qq=document.getElementById("regQQ").value.trim(),pwd=document.getElementById("regPwd").value,pwd2=document.getElementById("regPwdConfirm").value;if(!qq||!pwd) alert("请填写");else if(pwd!==pwd2) alert("密码不一致");else if(allUsers[qq]) alert("已注册");else{pendingQQ=qq;pendingPwd=pwd;document.getElementById("registerPanel").style.display="none";document.getElementById("selectPetPanel").style.display="block";let container=document.getElementById("petSelector");container.innerHTML="";starterPets.forEach((pet,idx)=>{let div=document.createElement("div");div.className="pet-card";div.dataset.id=pet.id;div.innerHTML=`<span class="pet-emoji">${pet.emoji}</span><div class="pet-name">${pet.name}</div>`;div.onclick=()=>{document.querySelectorAll(".pet-card").forEach(c=>c.classList.remove("selected"));div.classList.add("selected");window.selectedPetId=pet.id;};container.appendChild(div);if(idx===0){div.classList.add("selected");window.selectedPetId=pet.id;}});}};
+        document.getElementById("cancelRegBtn").onclick=()=>{document.getElementById("selectPetPanel").style.display="none";document.getElementById("loginPanel").style.display="block";};
+        document.getElementById("confirmRegBtn").onclick=()=>{let nickname=document.getElementById("petNickname").value.trim()||"小萌宠";let petId=window.selectedPetId;let newData=createNewUserData(petId,nickname);allUsers[pendingQQ]={password:pendingPwd,userData:newData};saveAllUsers();currentQQ=pendingQQ;currentUserData=newData;document.getElementById("selectPetPanel").style.display="none";document.getElementById("gamePanel").style.display="block";refreshUI();bindGameEvents();addMsg("注册成功！");};
+        document.getElementById("loginBtn").onclick=()=>{let qq=document.getElementById("loginQQ").value.trim(),pwd=document.getElementById("loginPwd").value;if(allUsers[qq]&&allUsers[qq].password===pwd){currentQQ=qq;currentUserData=allUsers[qq].userData;document.getElementById("loginPanel").style.display="none";document.getElementById("gamePanel").style.display="block";refreshUI();bindGameEvents();addMsg("登录成功");}else alert("账号或密码错误");};
+        document.getElementById("adminLoginBtn").onclick=adminLogin;
+    }
+
+    function addMsg(msg,isErr=false){let msgDiv=document.getElementById("msgArea");let p=document.createElement("div");p.innerHTML=(isErr?"⚠️ ":"✨ ")+msg;p.style.color=isErr?"#ffb38b":"#fff3c9";msgDiv.appendChild(p);p.scrollIntoView({behavior:"smooth",block:"nearest"});if(msgDiv.children.length>12)msgDiv.removeChild(msgDiv.children[0]);}
+    function createModal(html){let ov=document.createElement("div");ov.className="modal-overlay";ov.innerHTML=`<div class="modal-card">${html}</div>`;document.body.appendChild(ov);ov.querySelectorAll(".close-modal").forEach(btn=>btn.onclick=()=>ov.remove());return ov;}
+    loadAllUsers(); initRegister();
+</script>
+</body>
+</html>
